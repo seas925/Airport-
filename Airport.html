@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Αεροδρόμιο - Είσοδοι Αεροπορικών</title>
+<style>
+  :root{
+    --blue:#0033a0;
+    --blue-dark:#00206b;
+    --bg:#0d1117;
+    --card:#161d2b;
+    --text:#eef2ff;
+    --muted:#8a93a6;
+    --accent:#ffb020;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:16px;
+  }
+  h1{
+    font-size:1.3rem;
+    text-align:center;
+    margin:0 0 14px;
+    letter-spacing:.3px;
+  }
+  .search-wrap{
+    position:sticky;
+    top:0;
+    background:var(--bg);
+    padding-bottom:10px;
+    z-index:10;
+  }
+  #search{
+    width:100%;
+    padding:16px 14px;
+    font-size:1.15rem;
+    border-radius:14px;
+    border:2px solid var(--blue);
+    background:var(--card);
+    color:var(--text);
+    outline:none;
+  }
+  #search:focus{
+    border-color:var(--accent);
+  }
+  #results{
+    margin-top:14px;
+  }
+  .result{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--card);
+    border-radius:14px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    border-left:6px solid var(--blue);
+  }
+  .airline-name{
+    font-size:1.15rem;
+    font-weight:600;
+  }
+  .gate-badge{
+    background:var(--blue);
+    color:white;
+    font-weight:800;
+    font-size:1.4rem;
+    min-width:48px;
+    height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+  }
+  .no-match{
+    text-align:center;
+    color:var(--muted);
+    padding:30px 10px;
+  }
+  .hint{
+    text-align:center;
+    color:var(--muted);
+    font-size:.9rem;
+    margin-top:6px;
+  }
+  .gold-note{
+    font-size:.8rem;
+    color:var(--accent);
+    margin-top:4px;
+  }
+  details{
+    margin-top:24px;
+    background:var(--card);
+    border-radius:12px;
+    padding:10px 16px;
+  }
+  summary{
+    cursor:pointer;
+    font-weight:600;
+    padding:8px 0;
+  }
+  .gate-group{margin-bottom:14px;}
+  .gate-title{
+    font-weight:700;
+    color:var(--accent);
+    margin:12px 0 6px;
+  }
+  .gate-list{
+    columns:2;
+    font-size:.92rem;
+    color:#c7cede;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<h1>✈️ Ποια είσοδος; — Αθήνα ΔΑΑ</h1>
+
+<div class="search-wrap">
+  <input id="search" type="text" placeholder="Γράψε την αεροπορική εταιρεία..." autocomplete="off" autofocus>
+</div>
+
+<div id="results"></div>
+
+<details>
+  <summary>Δες όλη τη λίστα ανά είσοδο</summary>
+  <div id="fullList"></div>
+</details>
+
+<script>
+const data = [
+  // Είσοδος 1
+  {name:"Air Canada", gate:1},
+  {name:"Air China", gate:1},
+  {name:"American Airlines", gate:1},
+  {name:"Arkia", gate:1},
+  {name:"Bluebird", gate:1},
+  {name:"British Airways", gate:1},
+  {name:"DELTA", gate:1},
+  {name:"Easyjet", gate:1},
+  {name:"EL AL", gate:1},
+  {name:"Emirates", gate:1},
+  {name:"Ethiopian", gate:1},
+  {name:"Gulf Air", gate:1},
+  {name:"IndiGo", gate:1},
+  {name:"Istair", gate:1},
+  {name:"Juneyao Air", gate:1},
+  {name:"MEA", gate:1},
+  {name:"Norse", gate:1},
+  {name:"Norwegian", gate:1},
+  {name:"Qatar Airways", gate:1},
+  {name:"Scoot", gate:1},
+  {name:"Sichuan Airlines", gate:1},
+  {name:"Turkish Airlines", gate:1},
+  {name:"Wizz Air", gate:1},
+
+  // Είσοδος 2
+  {name:"Aer Lingus", gate:2},
+  {name:"Air Serbia", gate:2},
+  {name:"Air Transat", gate:2},
+  {name:"Brussels Airlines", gate:2},
+  {name:"Bulgaria Air", gate:2},
+  {name:"Egyptair", gate:2},
+  {name:"Eurowings", gate:2},
+  {name:"Jet2", gate:2},
+  {name:"Iberia", gate:2},
+  {name:"Pegasus", gate:2},
+  {name:"Royal Jordanian", gate:2},
+  {name:"Ryanair", gate:2},
+  {name:"Sky Express", gate:2},
+  {name:"Transavia", gate:2},
+  {name:"Volotea", gate:2},
+
+  // Είσοδος 3 (Aegean Business/Gold)
+  {name:"Aegean (Business Class / Gold μέλη)", gate:3, note:"Business class, Miles+Bonus Gold, Star Alliance Gold"},
+
+  // Είσοδος 4
+  {name:"Aegean (Οικονομική θέση)", gate:4},
+  {name:"Air Arabia", gate:4},
+  {name:"Air France", gate:4},
+  {name:"Austrian Airlines", gate:4},
+  {name:"Cyprus Airways", gate:4},
+  {name:"Etihad", gate:4},
+  {name:"ITA Airways", gate:4},
+  {name:"KLM", gate:4},
+  {name:"LOT", gate:4},
+  {name:"Lufthansa", gate:4},
+  {name:"Olympic Air", gate:4},
+  {name:"SAS", gate:4},
+  {name:"Swiss Intl. Airlines", gate:4},
+  {name:"Tarom", gate:4},
+  {name:"United Airlines", gate:4},
+  {name:"Vueling", gate:4},
+];
+
+function normalize(str){
+  return str.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"") // remove accents
+    .trim();
+}
+
+const searchEl = document.getElementById('search');
+const resultsEl = document.getElementById('results');
+
+function render(query){
+  const q = normalize(query);
+  resultsEl.innerHTML = "";
+  if(!q){
+    resultsEl.innerHTML = '<div class="hint">Ξεκίνα να γράφεις, π.χ. "wizz", "aegean", "emirates"...</div>';
+    return;
+  }
+  const matches = data.filter(d => normalize(d.name).includes(q));
+  if(matches.length === 0){
+    resultsEl.innerHTML = '<div class="no-match">Δεν βρέθηκε εταιρεία με αυτό το όνομα.</div>';
+    return;
+  }
+  matches.sort((a,b)=> normalize(a.name).indexOf(q) - normalize(b.name).indexOf(q));
+  matches.forEach(m=>{
+    const div = document.createElement('div');
+    div.className = 'result';
+    div.innerHTML = `
+      <div>
+        <div class="airline-name">${m.name}</div>
+        ${m.note ? `<div class="gold-note">${m.note}</div>` : ''}
+      </div>
+      <div class="gate-badge">${m.gate}</div>
+    `;
+    resultsEl.appendChild(div);
+  });
+}
+
+searchEl.addEventListener('input', e => render(e.target.value));
+render("");
+
+// Full list grouped by gate
+const fullListEl = document.getElementById('fullList');
+[1,2,3,4].forEach(gateNum=>{
+  const group = data.filter(d=>d.gate===gateNum);
+  const div = document.createElement('div');
+  div.className = 'gate-group';
+  div.innerHTML = `<div class="gate-title">Είσοδος ${gateNum}</div>
+    <div class="gate-list">${group.map(g=>g.name).join('<br>')}</div>`;
+  fullListEl.appendChild(div);
+});
+</script>
+
+</body>
+</html>
